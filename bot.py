@@ -543,8 +543,17 @@ def main() -> None:
     # Initialize the database
     database.init_db()
     
-    # Create the application
-    application = ApplicationBuilder().token(config.BOT_TOKEN).post_init(post_init).build()
+    # Create the application with robust cloud network timeouts
+    application = (
+        ApplicationBuilder()
+        .token(config.BOT_TOKEN)
+        .post_init(post_init)
+        .connect_timeout(30.0)
+        .read_timeout(30.0)
+        .write_timeout(30.0)
+        .pool_timeout(30.0)
+        .build()
+    )
     
     # Handlers
     application.add_handler(CommandHandler("start", start))

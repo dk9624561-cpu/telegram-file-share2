@@ -1,17 +1,27 @@
 import threading
+import time
 import os
+import logging
 import gradio as gr
 import sqlite3
 import database
 import config
 from bot import main as start_bot
 
-# Start the bot in a background daemon thread
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO
+)
+logger = logging.getLogger(__name__)
+
+# Start the bot in a background thread with auto-reconnect
 def run_bot_thread():
-    try:
-        start_bot()
-    except Exception as e:
-        print(f"Error running bot: {e}")
+    while True:
+        try:
+            logger.info("Launching Telegram Bot runner...")
+            start_bot()
+        except Exception as e:
+            logger.error(f"Bot encountered an error: {e}. Reconnecting in 5 seconds...", exc_info=True)
+            time.sleep(5)
 
 bot_thread = threading.Thread(target=run_bot_thread, daemon=True)
 bot_thread.start()
@@ -43,7 +53,7 @@ def get_status():
         * 📖 **Total Lectures in Database:** `{lectures}`
         * 📥 **Total Downloads Processed:** `{downloads}`
         
-        *Everything is working smoothly!*
+        *Bot is running smoothly on cloud!*
         """
         return status_md
     except Exception as e:
@@ -59,7 +69,7 @@ with gr.Blocks(title="Telegram File Sharing Bot Dashboard") as demo:
             refresh_btn = gr.Button("🔄 Refresh Stats", variant="primary")
             refresh_btn.click(get_status, outputs=status_markdown)
             
-    gr.HTML("<hr><p style='text-align: center; color: #6B7280;'>Hosted on Hugging Face Spaces</p>")
+    gr.HTML("<hr><p style='text-align: center; color: #6B7280;'>Hosted on Render</p>")
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 7860))
